@@ -1,0 +1,70 @@
+name: Bug Report
+description: Report a bug or unexpected behavior
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please provide as much detail as possible to help us fix it.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clearly describe the bug you're experiencing
+      placeholder: "When I try to [action], [unexpected behavior occurs]"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Provide clear steps to reproduce the issue
+      placeholder: |
+        1. Click on...
+        2. Enter...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-vs-actual
+    attributes:
+      label: Expected vs Actual Behavior
+      description: Describe what you expected to happen and what actually happened
+      placeholder: |
+        Expected: The graph should update when I change the input
+        Actual: The graph remains static
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browser and Operating System
+      description: What browser and OS are you using?
+      placeholder: |
+        Browser: Chrome 120.0.0
+        OS: Windows 11
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: If applicable, add a screenshot or screen recording to help explain the problem
+      placeholder: Paste or drag an image here
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Any other context or information that might be helpful
+      placeholder: "e.g., I noticed this only happens when..."
+    validations:
+      required: false

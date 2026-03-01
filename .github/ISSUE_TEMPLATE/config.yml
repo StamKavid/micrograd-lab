@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Discussion Forum
+    url: https://github.com/StamKavid/micrograd-lab/discussions
+    about: Have a question or general discussion? Start a discussion instead.

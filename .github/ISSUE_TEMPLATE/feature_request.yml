@@ -1,0 +1,57 @@
+name: Feature Request
+description: Suggest a new feature or enhancement
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting an improvement! Please describe the feature you'd like to see.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clearly describe the feature you'd like to request
+      placeholder: "I would like to add the ability to..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case / Motivation
+      description: Explain why this feature would be useful and what problem it solves
+      placeholder: |
+        This feature would help because...
+        The current limitation is...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed Solution (optional)
+      description: Do you have an idea for how this could be implemented?
+      placeholder: "This could be implemented by..."
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered (optional)
+      description: Have you considered alternative approaches?
+      placeholder: "Other ways to solve this could be..."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: acknowledgments
+    attributes:
+      label: Acknowledgments
+      options:
+        - label: I have checked if this feature has already been requested
+          required: false
+        - label: I am willing to help implement this feature
+          required: false
