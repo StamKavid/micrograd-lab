@@ -12,7 +12,7 @@ export function Header() {
       {/* Logo */}
       <div className="flex items-center gap-4">
         <button onClick={() => setShowHome(true)} className="flex items-center gap-2">
-          <img src="/Logo1.png" alt="" className="h-5" />
+          <img src={`${import.meta.env.BASE_URL}Logo1.png`} alt="" className="h-5" />
           <h1 className="font-serif text-lg font-bold tracking-tight text-ink">
             micrograd<span className="font-sans font-light text-ink-light ml-1">lab</span>
           </h1>

@@ -108,7 +108,7 @@ export function HomePage() {
           transition={{ delay: 0.7, duration: 0.5 }}
           className="mt-10 flex items-center gap-2 text-[11px] text-ink-muted"
         >
-          <img src="/Logo1.png" alt="The Last AI Mile" className="h-8" />
+          <img src={`${import.meta.env.BASE_URL}Logo1.png`} alt="The Last AI Mile" className="h-8" />
           <span>
             A project by <span className="font-medium text-forest">The Last AI Mile</span>
           </span>
