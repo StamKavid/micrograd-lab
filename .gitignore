@@ -1,0 +1,40 @@
+.ipynb_checkpoints/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Debug/planning
+docs/plans/
+error-ui-sidebar.png
+puppy.jpg
+gout.svg
+
+# Dependencies
+web/node_modules/
+
+# Build output
+web/dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Claude
+.claude/
