@@ -1,7 +1,3 @@
-<div align="center">
-
-<img src="web/public/Logo1.png" alt="The Last AI Mile" width="200" />
-
 # micrograd lab
 
 > *The spelled-out intro to how machines learn*
@@ -148,6 +144,10 @@ The original Python micrograd by Andrej Karpathy lives at [github.com/karpathy/m
 ---
 
 **Built by [The Last AI Mile](https://thelastaimile.substack.com/)** — making AI education hands-on and accessible.
+
+<div align="center">
+
+<img src="web/public/Logo1.png" alt="The Last AI Mile" width="200" />
 
 ## License
 
