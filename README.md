@@ -144,7 +144,7 @@ The educational philosophy: **understanding beats memorization**. When you watch
 
 ## Original micrograd
 
-The original Python micrograd by Andrej Karpathy lives at [github.com/karpathy/micrograd](https://github.com/karpathy/micrograd). The source files (`engine.py`, `nn.py`, `demo.ipynb`) are included in this repository for reference.
+The original Python micrograd by Andrej Karpathy lives at [github.com/karpathy/micrograd](https://github.com/karpathy/micrograd). The source files (`engine.py`, `nn.py`, `demo.ipynb`) are included in the [`micrograd/`](micrograd/) directory for reference.
 
 ---
 
