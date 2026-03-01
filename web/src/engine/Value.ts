@@ -111,6 +111,20 @@ export class Value {
     return out
   }
 
+  // Numerically stable softplus: log(1 + exp(x))
+  // Uses the identity: softplus(x) = max(x,0) + log(1 + exp(-|x|))
+  softplus(): Value {
+    const x = this.data
+    const sp = x > 20 ? x : (x < -20 ? Math.exp(x) : Math.log(1 + Math.exp(x)))
+    const out = new Value(sp, [this], 'softplus')
+    out._backward = () => {
+      // d/dx softplus(x) = sigmoid(x)
+      const sig = 1 / (1 + Math.exp(-x))
+      this.grad += sig * out.grad
+    }
+    return out
+  }
+
   neg(): Value {
     return this.mul(-1)
   }

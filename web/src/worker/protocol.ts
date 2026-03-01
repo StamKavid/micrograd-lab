@@ -68,7 +68,7 @@ export interface EpochResult {
   precision: number
   recall: number
   f1: number
-  gradientNorms: number[]   // per-layer mean |grad|
+  gradientNorms: number[]   // per-layer L2 gradient norm
   paramCount: number
 }
 

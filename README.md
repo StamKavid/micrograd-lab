@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Logo1.png" alt="The Last AI Mile" width="200" />
+<img src="web/public/Logo1.png" alt="The Last AI Mile" width="200" />
 
 # micrograd lab
 
@@ -10,8 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![CI](https://github.com/StamKavid/micrograd-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/StamKavid/micrograd-lab/actions/workflows/ci.yml)
 
-<!-- Add your screenshot here: -->
-<!-- ![micrograd lab screenshot](screenshot.png) -->
+![micrograd lab](web/public/micrograd-lab.png)
 
 </div>
 

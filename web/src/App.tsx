@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { AppShell } from './components/layout/AppShell'
 import { DecisionBoundary } from './components/visualizations/DecisionBoundary'
 import { NetworkDiagram } from './components/visualizations/NetworkDiagram'
@@ -118,8 +118,21 @@ export default function App() {
   )
 
   // Check for achievements on training status changes
-  const { status, epoch, config } = useTrainingStore()
-  const { totalEpochsTrained } = useGamificationStore()
+  const { status, epoch, config, currentResult } = useTrainingStore()
+  const {
+    totalEpochsTrained,
+    totalExperimentsRun,
+    updateConceptMastery,
+  } = useGamificationStore()
+  const { currentMission, missionComplete } = useMissionStore()
+
+  // Track which options the user has tried (for exploration achievements)
+  const triedRef = useRef({
+    datasets: new Set<string>(),
+    optimizers: new Set<string>(),
+    activations: new Set<string>(),
+    losses: new Set<string>(),
+  })
 
   useEffect(() => {
     if (epoch === 1) {
@@ -130,7 +143,12 @@ export default function App() {
       const a = achievements.find((x) => x.id === 'century')
       if (a) showAchievement(a)
     }
-  }, [epoch, showAchievement])
+    // Perfect accuracy
+    if (currentResult && currentResult.accuracy >= 1.0) {
+      const a = achievements.find((x) => x.id === 'perfect-accuracy')
+      if (a) showAchievement(a)
+    }
+  }, [epoch, currentResult, showAchievement])
 
   useEffect(() => {
     if (totalEpochsTrained >= 1000) {
@@ -138,6 +156,13 @@ export default function App() {
       if (a) showAchievement(a)
     }
   }, [totalEpochsTrained, showAchievement])
+
+  useEffect(() => {
+    if (totalExperimentsRun >= 10) {
+      const a = achievements.find((x) => x.id === 'ten-experiments')
+      if (a) showAchievement(a)
+    }
+  }, [totalExperimentsRun, showAchievement])
 
   useEffect(() => {
     if (config.scheduler === 'warmup-cosine') {
@@ -156,7 +181,88 @@ export default function App() {
       const a = achievements.find((x) => x.id === 'deep-network')
       if (a) showAchievement(a)
     }
+
+    // Track exploration for "try all" achievements
+    const tried = triedRef.current
+    tried.datasets.add(config.datasetType)
+    tried.optimizers.add(config.optimizer)
+    tried.activations.add(config.activation)
+    tried.losses.add(config.lossType)
+    if (tried.datasets.size >= 5) {
+      const a = achievements.find((x) => x.id === 'try-all-datasets')
+      if (a) showAchievement(a)
+    }
+    if (tried.optimizers.size >= 4) {
+      const a = achievements.find((x) => x.id === 'try-all-optimizers')
+      if (a) showAchievement(a)
+    }
+    if (tried.activations.size >= 4) {
+      const a = achievements.find((x) => x.id === 'try-all-activations')
+      if (a) showAchievement(a)
+    }
+    if (tried.losses.size >= 4) {
+      const a = achievements.find((x) => x.id === 'try-all-losses')
+      if (a) showAchievement(a)
+    }
   }, [config, showAchievement])
+
+  // Concept mastery: award points when user engages with relevant features
+  useEffect(() => {
+    updateConceptMastery('optimizers', 5)
+    if (config.optimizer === 'adamw') updateConceptMastery('gradient-descent', 5)
+  }, [config.optimizer]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    updateConceptMastery('activations', 5)
+  }, [config.activation]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    updateConceptMastery('loss-functions', 5)
+    if (config.lossType === 'focal') updateConceptMastery('class-imbalance', 10)
+  }, [config.lossType]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (config.scheduler !== 'constant') updateConceptMastery('lr-scheduling', 10)
+  }, [config.scheduler]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (config.regType !== 'none') updateConceptMastery('regularization', 10)
+  }, [config.regType]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (config.gradClipNorm > 0) updateConceptMastery('gradient-flow', 10)
+  }, [config.gradClipNorm]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    updateConceptMastery('architecture', 5)
+  }, [config.hiddenLayers]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Award concept mastery + achievements on each trained epoch
+  useEffect(() => {
+    if (epoch > 0) {
+      updateConceptMastery('backprop', 2)
+      updateConceptMastery('gradient-descent', 2)
+    }
+  }, [epoch]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Mission completion: increment counter + unlock achievement
+  useEffect(() => {
+    if (missionComplete && currentMission) {
+      useGamificationStore.getState().incrementMissions()
+      const missionAchievementMap: Record<string, string> = {
+        medical: 'mission-1-complete',
+        fraud: 'mission-2-complete',
+        churn: 'mission-3-complete',
+        quality: 'mission-4-complete',
+        sentiment: 'mission-5-complete',
+      }
+      const achievementId = missionAchievementMap[currentMission.id]
+      if (achievementId) {
+        const a = achievements.find((x) => x.id === achievementId)
+        if (a) showAchievement(a)
+      }
+    }
+  }, [missionComplete, currentMission, showAchievement])
 
   if (showHome) {
     return (

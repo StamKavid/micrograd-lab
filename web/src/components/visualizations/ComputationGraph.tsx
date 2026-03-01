@@ -6,7 +6,7 @@ import { useTrainingStore } from '../../store/trainingStore'
 import dagre from 'dagre'
 
 function buildSampleGraph(config: { hiddenLayers: number[]; activation: 'relu' | 'tanh' | 'sigmoid' | 'gelu' }) {
-  const model = new MLP(2, [...config.hiddenLayers.map(() => 1), 1], config.activation)
+  const model = new MLP(2, [...config.hiddenLayers, 1], config.activation)
   const x1 = new Value(0.5)
   x1.label = 'x\u2081'
   const x2 = new Value(-0.3)

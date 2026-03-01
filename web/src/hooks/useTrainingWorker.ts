@@ -4,6 +4,7 @@ import { useEffect, useRef, useCallback } from 'react'
 import { useTrainingStore, defaultConfig } from '../store/trainingStore'
 import { useVisualizationStore } from '../store/visualizationStore'
 import { useMissionStore } from '../store/missionStore'
+import { useGamificationStore } from '../store/gamificationStore'
 import type { WorkerCommand, WorkerEvent, TrainingConfig } from '../worker/protocol'
 import { generateDataset, getDataBounds } from '../engine/datasets'
 import { generateMedicalData, generateFraudData, generateChurnData, generateQualityData, generateSentimentData } from '../engine/missions'
@@ -13,6 +14,10 @@ export function useTrainingWorker() {
   const { config, setConfig, setStatus, addEpochResult, reset: resetTraining } = useTrainingStore()
   const { setBoundary, setWeights, setDatasetPoints } = useVisualizationStore()
   const { currentMission, updateTargets, setMissionComplete, setShowComplete } = useMissionStore()
+
+  // Use ref to avoid stale closure — always read latest mission in worker callback
+  const currentMissionRef = useRef(currentMission)
+  currentMissionRef.current = currentMission
 
   // Initialize worker
   useEffect(() => {
@@ -32,12 +37,18 @@ export function useTrainingWorker() {
           setBoundary(event.boundary)
           setWeights(event.weights)
 
-          // Check mission targets
-          if (currentMission) {
+          // Track epoch count for achievements
+          if (event.result.epoch > 0) {
+            useGamificationStore.getState().incrementEpochs(1)
+          }
+
+          // Check mission targets (read from ref to avoid stale closure)
+          const mission = currentMissionRef.current
+          if (mission) {
             const met: Record<string, boolean> = {}
             let allMet = true
-            for (const target of currentMission.targets) {
-              const value = event.result[target.metric]
+            for (const target of mission.targets) {
+              const value = event.result[target.metric as keyof typeof event.result] as number
               const passed = target.comparator === '>='
                 ? value >= target.value
                 : value <= target.value
@@ -55,6 +66,8 @@ export function useTrainingWorker() {
 
         case 'TRAINING_COMPLETE':
           setStatus('complete')
+          // Track experiment completion
+          useGamificationStore.getState().incrementExperiments()
           break
 
         case 'ERROR':

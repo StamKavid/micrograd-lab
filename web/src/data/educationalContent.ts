@@ -91,4 +91,17 @@ export const tooltips: Record<string, Tooltip> = {
     description: 'The algorithm that computes how much each weight contributed to the error. It\'s the chain rule from calculus, applied recursively through the computation graph. Every AI model learns through backprop — from your 337-parameter network to GPT-4.',
     quote: '"Backpropagation is the key algorithm that makes neural networks work, and it\'s fundamentally the chain rule from calculus." — Andrej Karpathy',
   },
+  transformerAttention: {
+    title: 'Transformer Attention',
+    description: 'Self-attention computes a weighted sum of values using learned dot products — the same operation your neurons perform. The attention score Q·Kᵀ/√dₖ is fundamentally a scaled dot product, just like z = Σ(wᵢ·xᵢ) + b in your network. Transformers simply learn which inputs to attend to.',
+  },
+  scalingLaws: {
+    title: 'Scaling Laws',
+    description: 'Neural scaling laws show that model performance improves predictably with more parameters, data, and compute. The algorithm stays the same — backpropagation with AdamW. GPT-2 (124M), GPT-3 (175B), GPT-4 (~1.8T) all train with the same optimizer and loss function your network uses.',
+    quote: '"The unreasonable effectiveness of scale — same algorithm, same math, just more of it." — The Last AI Mile',
+  },
+  embeddingsToLLMs: {
+    title: 'From 2D to High Dimensions',
+    description: 'Your network classifies points in 2D space. Language models embed words into 768–12,288 dimensional spaces, but the principle is identical: learn a representation where similar things cluster together. The decision boundary your network draws in 2D is the same concept as a language model separating meaning in high-dimensional space.',
+  },
 }

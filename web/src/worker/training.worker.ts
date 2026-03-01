@@ -21,6 +21,7 @@ let bounds: { xMin: number; xMax: number; yMin: number; yMax: number } | null = 
 let optimState: ReturnType<typeof createOptimizerState> | null = null
 let running = false
 let currentEpoch = 0
+let lastEpochResult: import('./protocol').EpochResult | null = null
 
 function post(event: WorkerEvent) {
   self.postMessage(event)
@@ -120,10 +121,10 @@ function runEpoch(): EpochResult {
   model.zeroGrad()
   totalLoss.backward()
 
-  // Compute gradient norms per layer
+  // Compute L2 gradient norm per layer: sqrt(sum(grad^2))
   const gradientNorms = model.layers.map((layer) => {
-    const grads = layer.parameters().map((p) => Math.abs(p.grad))
-    return grads.reduce((a, b) => a + b, 0) / grads.length
+    const grads = layer.parameters().map((p) => p.grad)
+    return Math.sqrt(grads.reduce((sum, g) => sum + g * g, 0))
   })
 
   // LR schedule
@@ -166,6 +167,7 @@ async function trainingLoop() {
 
   while (running && currentEpoch < config.epochs) {
     const result = runEpoch()
+    lastEpochResult = result
     const boundary = computeBoundary()
     const weights = getWeightSnapshot()
 
@@ -178,7 +180,7 @@ async function trainingLoop() {
   }
 
   if (currentEpoch >= (config?.epochs ?? 0)) {
-    const result = {
+    const finalResult = lastEpochResult ?? {
       epoch: currentEpoch,
       loss: 0,
       accuracy: 0,
@@ -189,7 +191,7 @@ async function trainingLoop() {
       gradientNorms: [],
       paramCount: model?.paramCount() ?? 0,
     }
-    post({ type: 'TRAINING_COMPLETE', finalResult: result })
+    post({ type: 'TRAINING_COMPLETE', finalResult })
   }
 }
 

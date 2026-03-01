@@ -15,6 +15,11 @@ interface LossConfig {
 
 // Binary cross-entropy: -[y*log(σ(s)) + (1-y)*log(1-σ(s))]
 // Labels in {-1, 1}, we convert internally
+//
+// Numerically stable via softplus:
+//   log(σ(s))   = -softplus(-s)
+//   log(1-σ(s)) = -softplus(s)
+// So: BCE = y*softplus(-s) + (1-y)*softplus(s)
 function crossEntropyLoss(scores: Value[], labels: number[]): Value {
   const n = scores.length
   const losses: Value[] = []
@@ -23,26 +28,20 @@ function crossEntropyLoss(scores: Value[], labels: number[]): Value {
     // Convert label from {-1,1} to {0,1}
     const y = (labels[i] + 1) / 2
 
-    // Numerically stable: log(sigmoid(s)) = s - log(1+exp(s)) for positive part
-    // We use the sigmoid + log formulation with clamping
-    const sig = s.sigmoid()
-    // Clamp to avoid log(0)
-    const eps = 1e-7
-    const sigClamped = new Value(Math.max(sig.data, eps), sig._prev.length > 0 ? [sig] : [], 'clamp')
-    sigClamped._backward = () => { sig.grad += sigClamped.grad }
-    const oneMinusSigClamped = new Value(Math.max(1 - sig.data, eps), sig._prev.length > 0 ? [sig] : [], '1-clamp')
-    oneMinusSigClamped._backward = () => { sig.grad += -oneMinusSigClamped.grad }
-
-    // -[y*log(sig) + (1-y)*log(1-sig)]
-    const loss = sigClamped.log().mul(y).add(
-      oneMinusSigClamped.log().mul(1 - y)
-    ).neg()
+    // y * softplus(-s) + (1-y) * softplus(s)
+    const loss = s.neg().softplus().mul(y).add(
+      s.softplus().mul(1 - y)
+    )
     losses.push(loss)
   }
   return valueSum(losses).mul(1 / n)
 }
 
 // Focal loss: -(1-pt)^gamma * log(pt) -- upweights hard examples
+// pt is in the computation graph so the focal weight gradient flows correctly.
+//
+// Using softplus for numerical stability (same as cross-entropy):
+//   log(σ(s)) = -softplus(-s),  log(1-σ(s)) = -softplus(s)
 function focalLoss(scores: Value[], labels: number[], gamma = 2): Value {
   const n = scores.length
   const losses: Value[] = []
@@ -50,25 +49,21 @@ function focalLoss(scores: Value[], labels: number[], gamma = 2): Value {
     const s = scores[i]
     const y = (labels[i] + 1) / 2
     const sig = s.sigmoid()
-    const eps = 1e-7
 
-    // pt = sig if y=1, else 1-sig
-    const pt = y === 1 ? sig.data : 1 - sig.data
-    const ptClamped = Math.max(pt, eps)
+    // pt as a Value so gradient flows through the focal weight
+    // pt = y*sig + (1-y)*(1-sig) = sig if y=1, (1-sig) if y=0
+    const pt = sig.mul(y).add(sig.neg().add(1).mul(1 - y))
 
-    // Focal weight: (1-pt)^gamma -- treated as constant for simplicity
-    // (gradient still flows through sig)
-    const focalWeight = (1 - ptClamped) ** gamma
+    // Focal weight: (1-pt)^gamma — fully in the computation graph
+    const focalWeight = pt.neg().add(1).pow(gamma)
 
-    const sigClamped = new Value(Math.max(sig.data, eps), [sig], 'clamp')
-    sigClamped._backward = () => { sig.grad += sigClamped.grad }
-    const oneMinusSigClamped = new Value(Math.max(1 - sig.data, eps), [sig], '1-clamp')
-    oneMinusSigClamped._backward = () => { sig.grad += -oneMinusSigClamped.grad }
+    // BCE per-sample via softplus (numerically stable)
+    const bce = s.neg().softplus().mul(y).add(
+      s.softplus().mul(1 - y)
+    )
 
-    const loss = sigClamped.log().mul(y).add(
-      oneMinusSigClamped.log().mul(1 - y)
-    ).neg().mul(focalWeight)
-    losses.push(loss)
+    // focal_loss = (1-pt)^gamma * BCE
+    losses.push(focalWeight.mul(bce))
   }
   return valueSum(losses).mul(1 / n)
 }
